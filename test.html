@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Amazon URL API</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        input { width: 500px; padding: 10px; }
+        button { padding: 10px 20px; }
+        #result { margin-top: 20px; padding: 20px; background: #f0f0f0; }
+    </style>
+</head>
+<body>
+    <h1>Test Amazon URL API</h1>
+    <input type="text" id="urlInput" placeholder="Paste Amazon URL here">
+    <button onclick="testUrl()">Test</button>
+    <div id="result"></div>
+
+    <script>
+        async function testUrl() {
+            const url = document.getElementById('urlInput').value;
+            const resultDiv = document.getElementById('result');
+            
+            resultDiv.innerHTML = 'Processing...';
+            
+            try {
+                const response = await fetch('http://localhost:3000/get-url', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ url: url })
+                });
+                
+                const data = await response.json();
+                
+                resultDiv.innerHTML = `
+                    <h3>Result:</h3>
+                    <p><strong>Original:</strong> ${data.original}</p>
+                    <p><strong>Final:</strong> ${data.final}</p>
+                    <p><strong>Product:</strong> ${data.productInfo?.title || 'N/A'}</p>
+                    <p><strong>Price:</strong> ${data.productInfo?.price || 'N/A'}</p>
+                `;
+            } catch (error) {
+                resultDiv.innerHTML = 'Error: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>
